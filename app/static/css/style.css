@@ -1,0 +1,263 @@
+/* 
+Finlora UI - v1.0
+Inspired by the user-provided design.
+*/
+
+/* Genel ve Resetleme */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    color: #343a40;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    overflow: hidden;
+    padding: 0 2rem;
+}
+
+a {
+    text-decoration: none;
+    color: #007bff;
+}
+
+ul {
+    list-style: none;
+}
+
+/* Header / Navigasyon */
+.main-header {
+    background: #fff;
+    padding: 1rem 0;
+    border-bottom: 1px solid #dee2e6;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.main-header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.main-header .logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.main-nav ul {
+    display: flex;
+    align-items: center;
+}
+
+.main-nav ul li {
+    margin-left: 20px;
+}
+
+.main-nav a {
+    color: #343a40;
+    padding: 5px 10px;
+}
+
+.main-nav a:hover, .main-nav a.active {
+    color: #007bff;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    @apply flex-1 py-2.5 px-4 rounded-lg font-semibold text-white;
+    @apply bg-blue-600 hover:bg-blue-700;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500;
+    @apply dark:focus:ring-offset-gray-800;
+    @apply transition-all duration-200;
+}
+
+.btn-secondary {
+    @apply flex-1 py-2.5 px-4 rounded-lg font-semibold;
+    @apply bg-gray-200 text-gray-800 hover:bg-gray-300;
+    @apply dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600;
+    @apply focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500;
+    @apply dark:focus:ring-offset-gray-800;
+    @apply transition-all duration-200;
+}
+
+/* Formlar */
+.form-container {
+    max-width: 450px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.form-header {
+    background: #007bff;
+    color: #fff;
+    padding: 1rem;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    margin: -2rem -2rem 2rem -2rem;
+    text-align: center;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    border-radius: 5px;
+    border: 1px solid #ced4da;
+}
+
+/* Flash Mesajları (Alerts) */
+.alert {
+    padding: 1rem;
+    margin: 1rem 0;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    text-align: center;
+}
+.alert-success {
+    color: #155724;
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+}
+.alert-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+/* Dashboard & Kartlar */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.card {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+}
+
+.stat-card .icon {
+    font-size: 3rem;
+    margin-right: 1.5rem;
+    color: #007bff;
+}
+
+.stat-card-info h4 {
+    color: #6c757d;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card-info p {
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+/* Ayarlar Sayfası */
+.settings-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+    align-items: flex-start;
+}
+
+.info-box {
+    background: #e9ecef;
+    padding: 1.5rem;
+    border-radius: 8px;
+}
+
+.info-box h4 {
+    margin-bottom: 1rem;
+    color: #007bff;
+}
+
+/* Footer */
+.main-footer {
+    text-align: center;
+    padding: 2rem 0;
+    margin-top: 3rem;
+    background: #343a40;
+    color: #fff;
+}
+
+/* Ürünler Sayfası için Ek Stiller */
+.table-container {
+    margin-top: 2rem;
+}
+
+/* Tablo hücrelerinde çift tıklama ile gelen input'un stili */
+.editable input[type="text"] {
+    padding: 0.5rem;
+    border: 1px solid #3b82f6; /* Blue-500 */
+    border-radius: 0.375rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Seçili satırın arkaplan rengi */
+.bg-blue-100 {
+    background-color: #dbeafe; /* Blue-100 */
+}
+
+/* FontAwesome ikonları için genel kural (eğer base.html'de CDN linki varsa çalışır) */
+.fas {
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+}
+
+/* Custom form input styles to match the site's theme */
+.form-input {
+    @apply w-full px-4 py-3 rounded-lg border text-base;
+    @apply bg-gray-50 border-gray-300 text-gray-800;
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+    @apply transition-all duration-200;
+}
+.dark .form-input {
+    @apply bg-gray-700 border-gray-600 text-gray-100 placeholder-gray-400;
+}
+.form-input-icon {
+    @apply absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400;
+} 

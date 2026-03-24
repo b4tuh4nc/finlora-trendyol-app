@@ -1,0 +1,27 @@
+# Ortam ve gizli bilgiler
+.env
+*.env
+.env.*
+
+# Hassas veriler
+api_response.json
+siparisler.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+instance/
+*.db
+
+# Kişisel notlar
+notlar.txt
+
+# Görseller ve dökümanlar
+finlora photos/
+ChatGPT*.png
+*.xlsx
+*.pdf

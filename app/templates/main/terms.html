@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl p-6 md:p-8">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-4">Kullanım Koşulları</h1>
+    <div class="prose dark:prose-invert max-w-none">
+        <p class="text-sm text-gray-500">Son Güncelleme: {{ "now"|format_date }}</p>
+
+        <h2 class="text-2xl font-semibold mt-6">1. Taraflar ve Tanımlar</h2>
+        <p>
+            İşbu Kullanım Koşulları ("Sözleşme"), bir yanda Finlora hizmetinin sahibi ("Hizmet Sağlayıcı") ile diğer yanda Finlora web uygulamasını ("Uygulama") kullanan Trendyol satıcısı ("Kullanıcı") arasında akdedilmiştir.
+        </p>
+
+        <h2 class="text-2xl font-semibold mt-6">2. Hizmetin Kapsamı</h2>
+        <p>
+            Finlora, Kullanıcı'nın sağladığı Trendyol API bilgileri aracılığıyla, Kullanıcı'nın satış, iade ve maliyet verilerini analiz ederek finansal bir özet ve raporlama paneli sunar. Hizmet, verilerin görselleştirilmesi, kâr-zarar analizi ve maliyet takibini kapsar.
+        </p>
+
+        <h2 class="text-2xl font-semibold mt-6">3. Kullanıcının Yükümlülükleri</h2>
+        <ul>
+            <li>Kullanıcı, Uygulama'ya sağladığı Trendyol API Anahtarı, API Gizli Anahtarı ve Satıcı ID'sinin doğruluğundan ve güncelliğinden tek başına sorumludur.</li>
+            <li>Kullanıcı, hesap güvenliğini sağlamakla yükümlüdür. Kullanıcı adı ve şifresini üçüncü kişilerle paylaşmamalıdır.</li>
+            <li>Uygulama üzerinden yapılan hesaplamaların (kâr, KDV, komisyon vb.) doğruluğu, Kullanıcı'nın "Ürün Yönetimi" sayfasında girdiği ürün maliyeti, komisyon oranı, KDV oranı gibi verilerin doğruluğuna bağlıdır. Eksik veya hatalı veri girişinden kaynaklanan hesaplama hatalarından Hizmet Sağlayıcı sorumlu tutulamaz.</li>
+        </ul>
+
+        <h2 class="text-2xl font-semibold mt-6">4. Gizlilik ve Veri Güvenliği</h2>
+        <p>
+            Hizmet Sağlayıcı, Kullanıcı'nın API bilgileri de dahil olmak üzere tüm verilerini endüstri standardı güvenlik önlemleriyle (şifreleme vb.) korumayı taahhüt eder. Kullanıcı verileri, hizmetin sağlanması amacı dışında hiçbir şekilde üçüncü taraflarla paylaşılmaz, satılmaz veya kiralanmaz. Detaylı bilgi için Gizlilik Politikamızı inceleyebilirsiniz.
+        </p>
+        
+        <h2 class="text-2xl font-semibold mt-6">5. Hizmetin Sınırları ve Sorumluluk Reddi</h2>
+        <p>
+            Finlora, bir finansal danışmanlık hizmeti değildir; yalnızca bir veri analiz ve raporlama aracıdır. Uygulama tarafından sunulan veriler ve grafikler bilgilendirme amaçlıdır. Kullanıcı'nın bu verilere dayanarak alacağı ticari kararlar kendi sorumluluğundadır. Trendyol API'sinde yaşanabilecek kesintiler, hatalar veya değişiklikler nedeniyle hizmette oluşabilecek aksaklıklardan Hizmet Sağlayıcı sorumlu değildir.
+        </p>
+
+        <h2 class="text-2xl font-semibold mt-6">6. Sözleşmenin Değiştirilmesi</h2>
+        <p>
+            Hizmet Sağlayıcı, işbu Kullanım Koşulları'nı herhangi bir zamanda tek taraflı olarak değiştirme hakkını saklı tutar. Değişiklikler, Uygulama üzerinde yayınlandığı tarihte yürürlüğe girer. Kullanıcı, Uygulama'yı kullanmaya devam ederek güncellenmiş koşulları kabul etmiş sayılır.
+        </p>
+    </div>
+</div>
+{% endblock %} 

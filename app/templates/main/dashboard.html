@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Finlora{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    
+    <!-- Başlık ve Tarih Filtresi -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">Dashboard</h1>
+        <div class="flex flex-col sm:flex-row items-center gap-2">
+             <form id="period-form" action="{{ url_for('main.dashboard') }}" method="get" class="flex items-center gap-2">
+                <select name="period" onchange="this.form.submit()" class="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+                    <option value="today" {% if request.args.get('period') == 'today' %}selected{% endif %}>Bugün</option>
+                    <option value="yesterday" {% if request.args.get('period') == 'yesterday' %}selected{% endif %}>Dün</option>
+                    <option value="last7" {% if request.args.get('period') == 'last7' %}selected{% endif %}>Son 7 Gün</option>
+                    <option value="last30" {% if request.args.get('period') == 'last30' %}selected{% endif %}>Son 30 Gün</option>
+                    <option value="this_month" {% if request.args.get('period') == 'this_month' %}selected{% endif %}>Bu Ay</option>
+                    <option value="last_month" {% if request.args.get('period') == 'last_month' %}selected{% endif %}>Geçen Ay</option>
+                    <option value="custom" {% if request.args.get('period') == 'custom' %}selected{% endif %}>Özel</option>
+                </select>
+            </form>
+            <form id="custom-date-form" action="{{ url_for('main.dashboard') }}" method="get" class="items-center gap-2 {% if request.args.get('period') != 'custom' %}hidden{% endif %}">
+                 <input type="hidden" name="period" value="custom">
+                 <input type="date" name="startDate" value="{{ stats.form_start_date }}" class="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm">
+                 <input type="date" name="endDate" value="{{ stats.form_end_date }}" class="bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-md py-2 px-3 text-sm">
+                 <button type="submit" class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 text-sm">Filtrele</button>
+            </form>
+        </div>
+    </div>
+    
+    <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
+        {{ stats.start_date }} - {{ stats.end_date }} dönemi için satış verileriniz.
+    </p>
+
+    <!-- Stat Kartları -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <!-- Toplam Ciro -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-blue-100 dark:bg-blue-500/20 p-4 rounded-xl">
+                <i class="fas fa-hand-holding-usd fa-2x text-blue-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Toplam Ciro</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ stats.total_ciro | format_currency }} TL</p>
+            </div>
+        </div>
+        <!-- Toplam Kar -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-green-100 dark:bg-green-500/20 p-4 rounded-xl">
+                <i class="fas fa-piggy-bank fa-2x text-green-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Toplam Kar</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ stats.total_profit | format_currency }} TL</p>
+            </div>
+        </div>
+        <!-- Toplam Sipariş -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-purple-100 dark:bg-purple-500/20 p-4 rounded-xl">
+                <i class="fas fa-box-open fa-2x text-purple-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Toplam Sipariş</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ stats.total_orders }}</p>
+            </div>
+        </div>
+        <!-- Ort. Sepet Tutarı -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-indigo-100 dark:bg-indigo-500/20 p-4 rounded-xl">
+                <i class="fas fa-shopping-basket fa-2x text-indigo-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Ort. Sepet Tutarı</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ stats.avg_basket_size | format_currency }} TL</p>
+            </div>
+        </div>
+        <!-- Toplam Kargo Maliyeti -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-yellow-100 dark:bg-yellow-500/20 p-4 rounded-xl">
+                <i class="fas fa-truck fa-2x text-yellow-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Toplam Kargo Maliyeti</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ stats.total_kargo_cost | format_currency }} TL</p>
+            </div>
+        </div>
+         <!-- Toplam Komisyon -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-pink-100 dark:bg-pink-500/20 p-4 rounded-xl">
+                <i class="fas fa-percent fa-2x text-pink-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Toplam Komisyon</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ stats.total_commission | format_currency }} TL</p>
+            </div>
+        </div>
+        <!-- Toplam KDV -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-cyan-100 dark:bg-cyan-500/20 p-4 rounded-xl">
+                <i class="fas fa-file-invoice-dollar fa-2x text-cyan-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Toplam KDV</p>
+                <p class="text-3xl font-bold text-gray-800 dark:text-gray-100">{{ stats.total_vat | format_currency }} TL</p>
+            </div>
+        </div>
+        <!-- Toplam İade -->
+        <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl shadow-lg flex items-center gap-6">
+            <div class="bg-red-100 dark:bg-red-500/20 p-4 rounded-xl">
+                <i class="fas fa-undo-alt fa-2x text-red-500"></i>
+            </div>
+            <div>
+                <p class="text-sm font-medium text-gray-500 dark:text-gray-400">Toplam İade</p>
+                <p class="text-2xl font-bold text-gray-800 dark:text-gray-100">{{ stats.total_cancelled_amount | format_currency }} TL</p>
+                <p class="text-xs text-gray-400">{{ stats.total_cancelled_count }} adet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maliyet Dağılımı Grafiği -->
+    <div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl p-6 mb-6">
+        <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-4">
+            Maliyet Dağılımı
+        </h2>
+        <div>
+            <canvas id="costPieChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Sipariş Listesi Başlığı -->
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold text-gray-700 dark:text-gray-200">
+            Son Siparişler
+        </h2>
+    </div>
+
+    <!-- Sipariş Listesi Tablosu -->
+    <div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl overflow-hidden">
+        <div class="overflow-x-auto" id="orders-container">
+            {% include 'main/_orders_partial.html' %}
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const periodSelect = document.querySelector('select[name="period"]');
+    const customDateForm = document.getElementById('custom-date-form');
+    const ordersContainer = document.getElementById('orders-container');
+
+    // Tarih filtresi logiği
+    periodSelect.addEventListener('change', function() {
+        if (this.value === 'custom') {
+            customDateForm.classList.remove('hidden');
+            customDateForm.classList.add('flex');
+        } else {
+            document.getElementById('period-form').submit();
+        }
+    });
+
+    // AJAX ile sayfalama
+    function fetchOrders(url) {
+        fetch(url)
+            .then(response => response.text())
+            .then(html => {
+                ordersContainer.innerHTML = html;
+                const newUrl = new URL(url, window.location.origin);
+                const mainDashboardUrl = new URL(window.location.pathname, window.location.origin);
+                mainDashboardUrl.search = newUrl.search;
+                history.pushState({}, '', mainDashboardUrl);
+            })
+            .catch(error => console.error('Error fetching orders:', error));
+    }
+
+    ordersContainer.addEventListener('click', function(event) {
+        const target = event.target.closest('.pagination-link');
+        if (target) {
+            event.preventDefault();
+            const url = target.getAttribute('href');
+            if (url && url !== '#') {
+                fetchOrders(url);
+            }
+        }
+    });
+
+    window.addEventListener('popstate', function() {
+        fetchOrders(window.location.href.replace('/dashboard', '/_get_orders_partial'));
+    });
+
+    // Chart.js Pie Chart
+    const ctx = document.getElementById('costPieChart');
+    if (ctx) {
+        // Verileri Flask'ten al ve tojson filtresiyle güvenli bir şekilde aktar
+        const total_commission = {{ stats.total_commission|tojson }};
+        const total_vat = {{ stats.total_vat|tojson }};
+        const total_kargo_cost = {{ stats.total_kargo_cost|tojson }};
+        const total_product_cost = {{ stats.total_product_cost|tojson }};
+        
+        const chartData = {
+            labels: [ 'Komisyon', 'KDV', 'Kargo Maliyeti', 'Ürün Maliyeti' ],
+            datasets: [{
+                label: 'Maliyet Dağılımı',
+                data: [total_commission, total_vat, total_kargo_cost, total_product_cost],
+                backgroundColor: [
+                    '#EC4899', // Toplam Komisyon (Pembe)
+                    '#14B8A6', // Toplam KDV (Camgöbeği)
+                    '#F59E0B', // Toplam Kargo (Sarı)
+                    '#22C55E'  // Ürün Maliyeti (Yeşil) - Yeni Renk
+                ],
+                borderColor: document.documentElement.classList.contains('dark') ? '#1f2937' : '#ffffff',
+                borderWidth: 2,
+                hoverOffset: 8
+            }]
+        };
+
+        const hasData = chartData.datasets[0].data.some(item => item > 0);
+
+        if (hasData) {
+            new Chart(ctx, {
+                type: 'pie',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#374151',
+                                padding: 20,
+                                font: { size: 14 }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        const value = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(context.parsed);
+                                        label += value;
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        } else {
+            const parent = ctx.parentElement;
+            parent.innerHTML = '<p class="text-center text-gray-500 dark:text-gray-400 py-10">Grafik için gösterilecek maliyet verisi bulunamadı.</p>';
+            parent.style.height = '300px'; // Yüksekliği diğer durumlarla eşitle
+        }
+    }
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %} 

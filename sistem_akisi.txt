@@ -1,0 +1,15 @@
+# Finlora - Sistemin Çalışma Mantığı
+
+Kullanıcı siteye gelir ve bir hesap oluşturur. Girdiği bilgiler (kullanıcı adı, e-posta, şifre) veritabanına kaydedilir, şifresi tabii ki güvenlik için hash'lenir.
+
+Daha sonra bu bilgileriyle sisteme giriş yapar. Sistem, girdiği bilgilerin veritabanıyla uyuşup uyuşmadığını kontrol eder ve doğruysa onu ana panele (dashboard) yönlendirir.
+
+Giriş yapan kullanıcı, "Ayarlar" sayfasına gidip kendi Trendyol API bilgilerini (Supplier ID, Key, Secret) forma girer ve kaydeder. Bu bilgiler, kullanıcının veritabanındaki kendi profiline kaydedilir.
+
+Kullanıcı "Dashboard" sayfasına geldiğinde, sistem veritabanından onun API bilgilerini çeker. Bu bilgilerle Trendyol'a bir istek göndererek sipariş verilerini alır. Gelen veriler, kullanıcının seçtiği tarih aralığına göre filtrelenir ve sonuçlar (toplam ciro, sipariş sayısı vb.) ekranda gösterilir.
+
+İleride eklenecek "Ürünler" sayfasında, kullanıcı ürün maliyetlerini içeren bir Excel dosyası yükleyecek. Sistem bu Excel'i okuyacak, içindeki ürün barkodu ve maliyet gibi gerekli bilgileri alıp veritabanına yazacak.
+
+Yine eklenecek "Giderler" sayfasında, kullanıcı reklam, maaş gibi genel giderlerini manuel olarak forma girecek ve bu giderler de veritabanına kaydedilecek.
+
+Sonuç olarak dashboard, bu üç kaynaktan gelen veriyi (Trendyol'dan ciro, Excel'den ürün maliyeti, manuel girilen giderler) birleştirip kullanıcıya net kârını gösterecek. 

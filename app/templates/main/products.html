@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}Ürün Yönetimi - Finlora{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8" x-data="productPage()">
+    <!-- Yükleniyor Ekranı -->
+    <div x-show="loading" class="fixed inset-0 bg-gray-800 bg-opacity-75 flex items-center justify-center z-50" style="display: none;">
+        <div class="flex flex-col items-center text-white">
+            <svg class="animate-spin h-10 w-10 text-white mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span class="text-xl font-semibold">Dosya yükleniyor ve işleniyor...</span>
+            <span class="text-sm mt-2">Lütfen bekleyin, bu işlem dosya boyutuna göre zaman alabilir.</span>
+        </div>
+    </div>
+
+    <!-- Sayfa Başlığı ve Butonlar -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100">Ürün Yönetimi</h1>
+        <div class="flex items-center gap-2">
+            <button @click="updateAllChanged" :disabled="!isDataChanged" 
+                    class="bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-gray-400">
+                Verileri Güncelle
+            </button>
+            <form action="{{ url_for('main.upload_products') }}" method="post" enctype="multipart/form-data" class="flex items-center gap-2">
+                <input type="file" name="file" id="file-upload" class="hidden" @change="handleFileSelect($event)">
+                <label for="file-upload" class="bg-green-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-700 cursor-pointer">
+                    <i class="fas fa-file-excel mr-2"></i>Excel ile İçeri Aktar
+                </label>
+            </form>
+        </div>
+    </div>
+
+    <!-- Ürün Tablosu -->
+    <div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl overflow-hidden">
+        <!-- Tablo Başlıkları -->
+        <div class="grid grid-cols-12 gap-x-4 text-xs font-bold uppercase text-gray-500 dark:text-gray-400 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+            <div class="col-span-1">Varyantlar</div>
+            <div class="col-span-3">Ürün Bilgisi</div>
+            <div class="col-span-2">Barkod</div>
+            <div class="col-span-1 text-center">Maliyet</div>
+            <div class="col-span-1 text-center">KDV</div>
+            <div class="col-span-1 text-center">Desi</div>
+            <div class="col-span-1 text-center">Stok</div>
+            <div class="col-span-2 text-center">Satış Fiyatı</div>
+        </div>
+        
+        <!-- Tablo İçeriği -->
+        <div class="divide-y divide-gray-200 dark:divide-gray-700">
+            {% for group in products_grouped %}
+            <div x-data="{ 
+                open: false,
+                groupCost: '{{ group.group_cost if group.group_cost is not none else '' }}',
+                groupCostVatRate: '{{ group.group_cost_vat_rate if group.group_cost_vat_rate is not none else '' }}',
+                groupDesi: '{{ group.group_desi if group.group_desi is not none else '' }}'
+            }" id="group-{{ loop.index0 }}">
+                <!-- Ana Ürün Satırı -->
+                <div class="grid grid-cols-12 gap-x-4 items-center px-6 py-4 hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                    <div class="col-span-1">
+                        <div class="flex items-center gap-2 cursor-pointer" @click="open = !open">
+                            <span class="inline-flex items-center justify-center bg-orange-200 text-orange-800 text-sm font-bold px-3 py-1 rounded-full">
+                                {{ group.variants|length }}
+                            </span>
+                            <i class="fas" :class="open ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+                        </div>
+                    </div>
+                    <div class="col-span-3 flex items-center gap-4">
+                        <img src="{{ group.image_url or url_for('static', filename='images/placeholder.png') }}" alt="{{ group.name }}" class="w-12 h-12 rounded-md object-cover">
+                        <div>
+                            <p class="font-bold text-gray-900 dark:text-white">{{ group.name }}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ group.category_name }}</p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">Model: {{ group.model_code }} / Renk: {{ group.color or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    <div class="col-span-2"><!-- Barcode ile hizalı boşluk --></div>
+                    
+                    <!-- Grup Maliyet -->
+                    <div class="col-span-1 text-center px-1" x-data="{ editing: false }" @dblclick.stop="editing = true; $nextTick(() => $refs.input.focus())">
+                        <span x-show="!editing" x-text="groupCost ? parseFloat(groupCost).toFixed(2) : '---'" class="py-1 px-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer w-full block"></span>
+                        <input type="text" x-show="editing" x-ref="input" x-model="groupCost" @keydown.enter.prevent="editing = false" @blur="editing = false" @input="updateProductGroup('{{ group.model_code }}', {{ group.color | tojson }}, 'cost', groupCost)" class="input-field-small text-center">
+                    </div>
+
+                    <!-- Grup KDV -->
+                    <div class="col-span-1 text-center px-1" x-data="{ editing: false }" @dblclick.stop="editing = true; $nextTick(() => $refs.input.focus())">
+                        <span x-show="!editing" x-text="groupCostVatRate ? groupCostVatRate + '%' : '---'" class="py-1 px-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer w-full block"></span>
+                        <input type="text" x-show="editing" x-ref="input" x-model="groupCostVatRate" @keydown.enter.prevent="editing = false" @blur="editing = false" @input="updateProductGroup('{{ group.model_code }}', {{ group.color | tojson }}, 'cost_vat_rate', groupCostVatRate)" class="input-field-small text-center">
+                    </div>
+
+                    <!-- Grup Desi -->
+                    <div class="col-span-1 text-center px-1" x-data="{ editing: false }" @dblclick.stop="editing = true; $nextTick(() => $refs.input.focus())">
+                        <span x-show="!editing" x-text="groupDesi || '---'" class="py-1 px-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer w-full block"></span>
+                        <input type="text" x-show="editing" x-ref="input" x-model="groupDesi" @keydown.enter.prevent="editing = false" @blur="editing = false" @input="updateProductGroup('{{ group.model_code }}', {{ group.color | tojson }}, 'desi', groupDesi)" class="input-field-small text-center">
+                    </div>
+                    
+                    <!-- Grup Stok -->
+                    <div class="col-span-1 text-center">{{ group.group_stock }}</div>
+
+                    <!-- Grup Satış Fiyatı -->
+                    <div class="col-span-2 text-center">{{ "%.2f"|format(group.group_sale_price) if group.group_sale_price is not none else '---' }} TL</div>
+                </div>
+
+                <!-- Varyant Satırları (Açılır/Kapanır) -->
+                <div x-show="open" x-transition class="bg-gray-50 dark:bg-gray-900/50 divide-y divide-gray-200 dark:divide-gray-700">
+                    {% for variant in group.variants %}
+                    <div class="grid grid-cols-12 gap-x-4 items-center px-6 py-3"
+                         x-data="{
+                            cost: '{{ variant.cost if variant.cost is not none else '' }}',
+                            cost_vat_rate: '{{ variant.cost_vat_rate if variant.cost_vat_rate is not none else '' }}',
+                            desi: '{{ variant.desi if variant.desi is not none else '' }}',
+                            editing: { cost: false, cost_vat_rate: false, desi: false }
+                         }"
+                         x-init="$watch('cost', (newValue) => updateProduct({{ variant.id }}, 'cost', newValue));
+                                 $watch('cost_vat_rate', (newValue) => updateProduct({{ variant.id }}, 'cost_vat_rate', newValue));
+                                 $watch('desi', (newValue) => updateProduct({{ variant.id }}, 'desi', newValue));
+                                 $watch('groupCost', (newValue) => { cost = newValue });
+                                 $watch('groupCostVatRate', (newValue) => { cost_vat_rate = newValue });
+                                 $watch('groupDesi', (newValue) => { desi = newValue });
+                                 ">
+
+                        <div class="col-span-1"><!-- Boş Girinti Sütunu --></div>
+                        <div class="col-span-3 text-sm text-gray-600 dark:text-gray-400">
+                            <span class="font-semibold">Beden:</span> {{ variant.size }}
+                        </div>
+                        <div class="col-span-2 font-mono text-sm text-gray-700 dark:text-gray-300">{{ variant.barcode or '---' }}</div>
+
+                        <!-- Düzenlenebilir Maliyet -->
+                        <div class="col-span-1 text-center">
+                            <span x-show="!editing.cost" @dblclick="editing.cost = true; $nextTick(() => $refs.cost_input.focus())" x-text="cost ? parseFloat(cost).toFixed(2) : '---'" class="cursor-pointer p-2 w-full block"></span>
+                            <input type="text" x-show="editing.cost" x-ref="cost_input" x-model="cost" @keydown.enter.prevent="editing.cost = false" @blur="editing.cost = false" class="w-full bg-white dark:bg-gray-700 border rounded-md py-1 px-2 text-center">
+                        </div>
+
+                        <!-- Düzenlenebilir Maliyet KDV -->
+                        <div class="col-span-1 text-center">
+                            <span x-show="!editing.cost_vat_rate" @dblclick="editing.cost_vat_rate = true; $nextTick(() => $refs.cost_vat_rate_input.focus())" x-text="cost_vat_rate ? cost_vat_rate + '%' : '---'" class="cursor-pointer p-2 w-full block"></span>
+                            <input type="text" x-show="editing.cost_vat_rate" x-ref="cost_vat_rate_input" x-model="cost_vat_rate" @keydown.enter.prevent="editing.cost_vat_rate = false" @blur="editing.cost_vat_rate = false" class="w-full bg-white dark:bg-gray-700 border rounded-md py-1 px-2 text-center">
+                        </div>
+
+                        <!-- Düzenlenebilir Desi -->
+                        <div class="col-span-1 text-center">
+                            <span x-show="!editing.desi" @dblclick="editing.desi = true; $nextTick(() => $refs.desi_input.focus())" x-text="desi || '---'" class="cursor-pointer p-2 w-full block"></span>
+                            <input type="text" x-show="editing.desi" x-ref="desi_input" x-model="desi" @keydown.enter.prevent="editing.desi = false" @blur="editing.desi = false" class="w-full bg-white dark:bg-gray-700 border rounded-md py-1 px-2 text-center">
+                        </div>
+
+                        <!-- Stok -->
+                        <div class="col-span-1 text-center">{{ variant.stock }}</div>
+                        
+                        <!-- Satış Fiyatı -->
+                        <div class="col-span-2 text-center">{{ "%.2f"|format(variant.sale_price) if variant.sale_price is not none else '---' }} TL</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-12 text-gray-500 dark:text-gray-400">
+                <p>Henüz ürün eklenmemiş. Excel ile içeri aktararak başlayabilirsiniz.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Sayfalama Linkleri -->
+        {% if pagination and pagination.total > 0 %}
+        <div class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+            <p class="text-sm text-gray-700 dark:text-gray-300">
+                Toplam <b>{{ pagination.total }}</b> ürün grubundan <b>{{ (pagination.page - 1) * pagination.per_page + 1 }}-{{ (pagination.page - 1) * pagination.per_page + pagination.items|length }}</b> arası gösteriliyor.
+            </p>
+            <div class="isolate inline-flex -space-x-px rounded-md shadow-sm">
+                <a href="{{ url_for('main.products', page=pagination.prev_num) if pagination.has_prev else '#' }}" 
+                   class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0 {% if not pagination.has_prev %}pointer-events-none opacity-50{% endif %}">
+                    <i class="fas fa-chevron-left h-5 w-5"></i>
+                </a>
+                {% for p in pagination.iter_pages() %}
+                    {% if p %}
+                        <a href="{{ url_for('main.products', page=p) }}" 
+                           class="relative inline-flex items-center px-4 py-2 text-sm font-semibold {{ 'bg-blue-600 text-white focus-visible:outline-blue-600' if p == pagination.page else 'text-gray-900 dark:text-gray-200 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700' }} focus:z-20 focus:outline-offset-0">
+                            {{ p }}
+                        </a>
+                    {% else %}
+                        <span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-400 ring-1 ring-inset ring-gray-300 dark:ring-gray-600">...</span>
+                    {% endif %}
+                {% endfor %}
+                <a href="{{ url_for('main.products', page=pagination.next_num) if pagination.has_next else '#' }}" 
+                   class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0 {% if not pagination.has_next %}pointer-events-none opacity-50{% endif %}">
+                    <i class="fas fa-chevron-right h-5 w-5"></i>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function productPage() {
+    return {
+        changedProducts: {},
+        changedGroups: {},
+        isDataChanged: false,
+        loading: false,
+        updateProductGroup(modelCode, color, field, value) {
+            const groupKey = `${modelCode}-${color}`;
+            if (!this.changedGroups[groupKey]) {
+                this.changedGroups[groupKey] = { model_code: modelCode, color: color };
+            }
+            this.changedGroups[groupKey][field] = value;
+            this.isDataChanged = true;
+        },
+        handleFileSelect(event) {
+            if (event.target.files.length > 0) {
+                this.loading = true;
+                setTimeout(() => {
+                    event.target.form.submit();
+                }, 100);
+            }
+        },
+        updateProduct(id, field, value) {
+            // Değerin boş string olup olmadığını kontrol et, boşsa null yap
+            const processedValue = (value === '' || value === null) ? null : value;
+            if (!this.changedProducts[id]) {
+                this.changedProducts[id] = {};
+            }
+            this.changedProducts[id][field] = processedValue;
+            this.isDataChanged = true;
+        },
+        async updateAllChanged() {
+            if (!this.isDataChanged) return;
+
+            this.loading = true;
+
+            const groupUpdates = Object.values(this.changedGroups).map(group => {
+                return fetch('{{ url_for("main.update_product_group") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(group)
+                });
+            });
+
+            const variantUpdate = Object.keys(this.changedProducts).length > 0 ?
+                fetch('{{ url_for("main.update_products_batch") }}', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(this.changedProducts)
+                }) : Promise.resolve({ ok: true, json: () => Promise.resolve({ message: "Varyant değişikliği yok." }) });
+
+            try {
+                const responses = await Promise.all([...groupUpdates, variantUpdate]);
+                
+                const hasError = responses.some(res => !res.ok);
+
+                if (!hasError) {
+                    window.location.reload();
+                } else {
+                    let errorMessage = "Bazı güncellemeler başarısız oldu:\n";
+                    for (const res of responses) {
+                        if (!res.ok) {
+                            const data = await res.json();
+                            errorMessage += `- ${data.message || 'Bilinmeyen sunucu hatası.'}\n`;
+                        }
+                    }
+                    alert(errorMessage);
+                    this.loading = false;
+                }
+            } catch (error) {
+                console.error('Güncelleme hatası:', error);
+                alert('Sunucuyla iletişim kurulamadı. Lütfen internet bağlantınızı kontrol edin.');
+                this.loading = false;
+            }
+        }
+    };
+}
+</script>
+<style>
+    .input-field-small {
+        background-color: #fff;
+        border: 1px solid #d1d5db;
+        border-radius: 0.375rem;
+        padding: 0.25rem 0.5rem;
+        width: 100%;
+        text-align: center;
+    }
+    .dark .input-field-small {
+        background-color: #374151;
+        border-color: #4b5563;
+        color: #f3f4f6;
+    }
+</style>
+{% endblock %} 

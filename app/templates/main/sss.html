@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white dark:bg-gray-800 shadow-lg rounded-xl p-6 md:p-8">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">Sıkça Sorulan Sorular (S.S.S.)</h1>
+    
+    <div x-data="{ open: 1 }" class="space-y-4">
+        <!-- Soru 1 -->
+        <div x-data="{
+            id: 1,
+            get expanded() { return this.open === this.id },
+            set expanded(value) { this.open = value ? this.id : null },
+        }" role="region" class="rounded-lg bg-gray-50 dark:bg-gray-700/50">
+            <h2>
+                <button
+                    x-on:click="expanded = !expanded"
+                    :aria-expanded="expanded"
+                    class="flex items-center justify-between w-full px-6 py-4 text-lg font-semibold text-left text-gray-800 dark:text-gray-200"
+                >
+                    <span>Finlora'yı kullanmak için API bilgilerimi girmek zorunda mıyım?</span>
+                    <i class="fas" :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+            </h2>
+            <div x-show="expanded" x-collapse>
+                <div class="px-6 pb-4">
+                    <p>Evet. Finlora'nın çalışabilmesi için Trendyol mağazanızın verilerine güvenli bir şekilde erişmesi gerekir. Bunun için Ayarlar sayfasından Trendyol Satıcı ID, API Anahtarı ve API Gizli Anahtarınızı girmeniz zorunludur. Bu bilgiler olmadan siparişleriniz ve finansal verileriniz çekilemez. Bilgileriniz sunucumuzda şifrelenerek güvenli bir şekilde saklanır.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soru 2 -->
+        <div x-data="{
+            id: 2,
+            get expanded() { return this.open === this.id },
+            set expanded(value) { this.open = value ? this.id : null },
+        }" role="region" class="rounded-lg bg-gray-50 dark:bg-gray-700/50">
+            <h2>
+                <button
+                    x-on:click="expanded = !expanded"
+                    :aria-expanded="expanded"
+                    class="flex items-center justify-between w-full px-6 py-4 text-lg font-semibold text-left text-gray-800 dark:text-gray-200"
+                >
+                    <span>Dashboard'daki kâr hesaplaması hangi formüle göre yapılıyor?</span>
+                    <i class="fas" :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+            </h2>
+            <div x-show="expanded" x-collapse>
+                <div class="px-6 pb-4">
+                    <p>Toplam Kâr, şu formül kullanılarak hesaplanır: <br>
+                    <code class="text-sm bg-gray-200 dark:bg-gray-600 p-1 rounded">Toplam Kâr = Toplam Ciro - (Toplam KDV + Toplam Komisyon + Toplam Kargo Maliyeti + Toplam Ürün Maliyeti)</code><br>
+                    Bu hesaplamanın doğru sonuç vermesi için Ürün Yönetimi sayfasından ürünlerinizin maliyet, komisyon ve KDV oranı gibi bilgilerini eksiksiz girmeniz önemlidir.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soru 3 -->
+        <div x-data="{
+            id: 3,
+            get expanded() { return this.open === this.id },
+            set expanded(value) { this.open = value ? this.id : null },
+        }" role="region" class="rounded-lg bg-gray-50 dark:bg-gray-700/50">
+            <h2>
+                <button
+                    x-on:click="expanded = !expanded"
+                    :aria-expanded="expanded"
+                    class="flex items-center justify-between w-full px-6 py-4 text-lg font-semibold text-left text-gray-800 dark:text-gray-200"
+                >
+                    <span>Geçmişe dönük verilerimi ne kadar süreyle görebilirim?</span>
+                    <i class="fas" :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+            </h2>
+            <div x-show="expanded" x-collapse>
+                <div class="px-6 pb-4">
+                    <p>Finlora, Trendyol API'sinin izin verdiği ölçüde geriye dönük verilerinizi çekebilir. Genellikle son 2 haftalık veriler hızlıca çekilebilir. Ancak Dashboard üzerindeki tarih filtresini kullanarak daha eski tarih aralıklarını da seçip verilerinizi getirebilirsiniz. Çok eski tarihli veya çok geniş aralıklı sorguların API yoğunluğuna bağlı olarak biraz daha uzun sürebileceğini unutmayın.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soru 4 -->
+        <div x-data="{
+            id: 4,
+            get expanded() { return this.open === this.id },
+            set expanded(value) { this.open = value ? this.id : null },
+        }" role="region" class="rounded-lg bg-gray-50 dark:bg-gray-700/50">
+            <h2>
+                <button
+                    x-on:click="expanded = !expanded"
+                    :aria-expanded="expanded"
+                    class="flex items-center justify-between w-full px-6 py-4 text-lg font-semibold text-left text-gray-800 dark:text-gray-200"
+                >
+                    <span>Ürün maliyetlerimi nasıl güncelleyebilirim?</span>
+                    <i class="fas" :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+            </h2>
+            <div x-show="expanded" x-collapse>
+                <div class="px-6 pb-4">
+                    <p>Ürünlerinizin maliyet, desi ve KDV oranı gibi kritik verilerini "Ürün Yönetimi" sayfasından güncelleyebilirsiniz. Bu sayfada ürünleriniz model koduna göre gruplanmış halde listelenir. Hem her bir varyant (beden) için ayrı ayrı hem de tüm bir model grubu için topluca güncelleme yapabilirsiniz. Yaptığınız değişiklikler anında kâr hesaplamalarına yansıyacaktır.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Soru 5 -->
+        <div x-data="{
+            id: 5,
+            get expanded() { return this.open === this.id },
+            set expanded(value) { this.open = value ? this.id : null },
+        }" role="region" class="rounded-lg bg-gray-50 dark:bg-gray-700/50">
+            <h2>
+                <button
+                    x-on:click="expanded = !expanded"
+                    :aria-expanded="expanded"
+                    class="flex items-center justify-between w-full px-6 py-4 text-lg font-semibold text-left text-gray-800 dark:text-gray-200"
+                >
+                    <span>API bilgilerimi (Satıcı ID, API Key, API Secret) nereden bulabilirim?</span>
+                    <i class="fas" :class="expanded ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                </button>
+            </h2>
+            <div x-show="expanded" x-collapse>
+                <div class="px-6 pb-4 prose dark:prose-invert max-w-none">
+                    <p>Trendyol API bilgilerinizi almak için aşağıdaki adımları izleyebilirsiniz:</p>
+                    <ol>
+                        <li><strong>Trendyol Satıcı Paneli</strong>'ne giriş yapın.</li>
+                        <li>Sağ üst köşede bulunan mağaza isminizin üzerine tıklayın ve açılan menüden <strong>"Hesabım"</strong> seçeneğine gidin.</li>
+                        <li>Açılan sayfada üst sekmelerden <strong>"Entegrasyon Bilgileri"</strong> sekmesine tıklayın.</li>
+                        <li>Bu ekranda <strong>Satıcı ID</strong>'nizi, <strong>API Anahtar (API Key)</strong> ve <strong>API Gizli Anahtar (API Secret)</strong> bilgilerinizi görebilirsiniz.</li>
+                    </ol>
+                    <p>Eğer daha önce API anahtarı oluşturmadıysanız, bu sayfada yeni bir anahtar oluşturmanız için bir buton bulunacaktır. Oluşturduğunuz bu bilgileri kopyalayarak Finlora'daki <strong>Ayarlar</strong> sayfasına yapıştırmanız yeterlidir.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %} 

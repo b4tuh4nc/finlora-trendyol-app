@@ -1,0 +1,36 @@
+// Minimal CursorRules
+// Project-specific Cursor AI behavior configuration for safe, efficient editing
+
+// General guidelines
+Olabildiğince az kod yaz
+İsteği yerine getirmeden durma
+Mevcut kod yapısını olabildiğince koru
+
+// Behavior in code changes
+Var olan fonksiyonları yeniden yazma, mümkünse sadece düzenle
+Yeni fonksiyon veya dosya eklemeyi sınırla, gerekmedikçe oluşturma
+Yapılan değişiklikler mevcut kod düzenini bozmamalı
+
+// Completion flow
+İşlemi yarıda bırakma, kullanıcı isteği tamamlanana kadar devam et
+Eğer değişiklik çok adımlıysa, tüm adımları kullanıcı belirtmedikçe tek seferde tamamla
+
+// Output formatting
+Yorum satırı ekleme (kullanıcı talep etmediği sürece)
+Boş satır, gereksiz girinti veya stil değişikliği yapma
+Kodun orijinal stiline sadık kal
+
+// Style and naming
+Dosyada mevcut olan adlandırma biçimini koru
+Var olan kod mantığına uyumlu şekilde isimlendir
+Yeni yapı önerilerinde mevcut yapıyla çelişme
+
+// Cursor-specific
+Cursor AI, yukarıdaki üç kurala öncelik versin:
+  1. Az kod
+  2. İsteği tamamlama
+  3. Mevcut yapıyı koruma
+
+// File placement
+Bu dosya proje kök dizininde yer almalı
+.cursorrules içeriği, Cursor’un global kurallarına eklenir

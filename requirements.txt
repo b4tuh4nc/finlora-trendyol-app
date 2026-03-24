@@ -1,0 +1,13 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-WTF
+Flask-Bcrypt
+Flask-Login
+python-dotenv
+mysql-connector-python
+requests
+pandas
+openpyxl
+python-dateutil
+pytz

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Ayarlar - Finlora{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">Ayarlar</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sol Taraf: Ayarlar Formu -->
+        <div class="lg:col-span-2">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-100">Trendyol API Bilgileri</h2>
+                <form method="POST" action="{{ url_for('main.settings') }}" class="space-y-6">
+                    {{ form.hidden_tag() }}
+                    
+                    <div>
+                        <label for="trendyol_api_key" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ form.trendyol_api_key.label }}</label>
+                        {{ form.trendyol_api_key(class="mt-1 block w-full px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm", id="trendyol_api_key") }}
+                    </div>
+                    
+                    <div>
+                        <label for="trendyol_api_secret" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ form.trendyol_api_secret.label }}</label>
+                        {{ form.trendyol_api_secret(class="mt-1 block w-full px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm", id="trendyol_api_secret", placeholder="Değiştirmeyecekseniz bu alanı boş bırakın") }}
+                    </div>
+
+                    <div>
+                        <label for="trendyol_supplier_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ form.trendyol_supplier_id.label }}</label>
+                        {{ form.trendyol_supplier_id(class="mt-1 block w-full px-3 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm", id="trendyol_supplier_id") }}
+                    </div>
+                    
+                    <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+                        {{ form.submit(class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Yardımcı Bilgiler -->
+        <div class="lg:col-span-1 space-y-8">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <h3 class="text-lg font-semibold mb-3 text-gray-800 dark:text-gray-100"><i class="fas fa-question-circle mr-2 text-blue-500"></i>API Bilgileri Nasıl Alınır?</h3>
+                <ol class="list-decimal list-inside space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                    <li>Trendyol Satıcı Paneli'ne giriş yapın.</li>
+                    <li><span class="font-semibold">Hesap Bilgileri > Entegrasyon Bilgileri</span>'ne gidin.</li>
+                    <li>API bilgilerinizi kopyalayıp buraya yapıştırın.</li>
+                </ol>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                 <h3 class="text-lg font-semibold mb-3 text-gray-800 dark:text-gray-100"><i class="fas fa-info-circle mr-2 text-blue-500"></i>API Durumu</h3>
+                 {% if current_user.trendyol_api_key and current_user.trendyol_supplier_id %}
+                    <div class="flex items-center text-green-600 dark:text-green-400">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        <span class="text-sm font-medium">API bilgileri tanımlanmış.</span>
+                    </div>
+                 {% else %}
+                    <div class="flex items-center text-red-600 dark:text-red-400">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>
+                        <span class="text-sm font-medium">API bilgileri eksik!</span>
+                    </div>
+                 {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

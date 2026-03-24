@@ -1,0 +1,1 @@
+# This file makes the 'trendyol' directory a Python package. 

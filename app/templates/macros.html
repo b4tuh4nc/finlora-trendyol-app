@@ -1,0 +1,15 @@
+{% macro render_field(field, label_visible=true) %}
+    {% if label_visible %}
+        {{ field.label(class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1") }}
+    {% endif %}
+    
+    {{ field(**kwargs) }}
+
+    {% if field.errors %}
+        <div class="mt-1">
+        {% for error in field.errors %}
+            <p class="text-xs text-red-500 dark:text-red-400">{{ error }}</p>
+        {% endfor %}
+        </div>
+    {% endif %}
+{% endmacro %} 

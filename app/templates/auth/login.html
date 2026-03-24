@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from 'macros.html' import render_field %}
+
+{% block title %}Giriş Yap - Finlora{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 px-4">
+    <div class="w-full max-w-md p-8 space-y-6 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+        <div class="text-center">
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Finlora'ya Giriş Yap</h1>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">
+                Hesabınız yok mu? 
+                <a href="{{ url_for('auth.register') }}" class="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400 dark:hover:text-blue-300">
+                    Kayıt Olun
+                </a>
+            </p>
+        </div>
+        
+        <form class="mt-8 space-y-6" method="POST" action="{{ url_for('auth.login') }}">
+            {{ form.hidden_tag() }}
+            <div class="rounded-md shadow-sm -space-y-px">
+                <div class="mb-4">
+                    {{ render_field(form.email, label_visible=true, class="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm", placeholder="E-posta Adresiniz") }}
+                </div>
+                <div>
+                    {{ render_field(form.password, label_visible=true, class="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm", placeholder="Şifreniz") }}
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    {{ form.remember(class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:ring-offset-gray-800") }}
+                    <label for="remember" class="ml-2 block text-sm text-gray-900 dark:text-gray-300">
+                        Beni Hatırla
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                {{ form.submit(class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-800") }}
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %} 

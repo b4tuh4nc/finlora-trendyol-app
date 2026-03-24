@@ -1,0 +1,76 @@
+{% if orders %}
+<table class="min-w-full text-sm text-left text-gray-500 dark:text-gray-400">
+    <thead class="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+        <tr>
+            <th scope="col" class="px-6 py-3">Sipariş Numarası</th>
+            <th scope="col" class="px-6 py-3">Tarih</th>
+            <th scope="col" class="px-6 py-3">Müşteri</th>
+            <th scope="col" class="px-6 py-3">Tutar</th>
+            <th scope="col" class="px-6 py-3">Durum</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr class="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+            <td class="px-6 py-4 font-medium text-gray-900 dark:text-white whitespace-nowrap">
+                {{ order.orderNumber }}
+            </td>
+            <td class="px-6 py-4">
+                {{ (order.orderDate / 1000) | timestamp_to_datetime_str }}
+            </td>
+            <td class="px-6 py-4">
+                {{ order.customerFirstName }} {{ order.customerLastName }}
+            </td>
+            <td class="px-6 py-4">
+                {{ order.totalPrice | format_currency }} TL
+            </td>
+            <td class="px-6 py-4">
+                {% set status = order.get('status', 'Bilinmiyor') %}
+                <span class="px-2 py-1 font-semibold leading-tight text-xs rounded-full
+                    {% if status == 'Delivered' %} bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300
+                    {% elif status == 'Created' %} bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300
+                    {% elif status in ['Picking', 'Invoiced', 'ReadyToShip'] %} bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300
+                    {% elif status == 'Shipped' %} bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300
+                    {% elif status in ['Cancelled', 'Returned', 'UnDelivered', 'UnSupplied'] %} bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-300
+                    {% else %} bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-100 {% endif %}">
+                    {{ status }}
+                </span>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="text-center py-10 text-gray-500 dark:text-gray-400">
+    Bu tarih aralığında gösterilecek sipariş bulunamadı.
+</div>
+{% endif %}
+
+<!-- Sayfalama Linkleri -->
+{% if pagination and pagination.total_count > 0 %}
+<div class="p-4 border-t border-gray-200 dark:border-gray-700 flex justify-between items-center">
+    <p class="text-sm text-gray-700 dark:text-gray-300">
+        Toplam <b>{{ pagination.total_count }}</b> siparişten <b>{{ (pagination.page - 1) * pagination.per_page + 1 }}-{{ (pagination.page - 1) * pagination.per_page + orders|length }}</b> arası gösteriliyor.
+    </p>
+    <div class="isolate inline-flex -space-x-px rounded-md shadow-sm">
+        <a href="{{ url_for('main._get_orders_partial', page=pagination.page - 1, period=request.args.get('period'), startDate=request.args.get('startDate'), endDate=request.args.get('endDate')) if pagination.has_prev else '#' }}"
+           class="pagination-link relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0 {% if not pagination.has_prev %}pointer-events-none opacity-50{% endif %}">
+            <i class="fas fa-chevron-left h-5 w-5"></i>
+        </a>
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+                <a href="{{ url_for('main._get_orders_partial', page=p, period=request.args.get('period'), startDate=request.args.get('startDate'), endDate=request.args.get('endDate')) }}"
+                   class="pagination-link relative inline-flex items-center px-4 py-2 text-sm font-semibold {{ 'bg-blue-600 text-white focus-visible:outline-blue-600' if p == pagination.page else 'text-gray-900 dark:text-gray-200 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700' }} focus:z-20 focus:outline-offset-0">
+                    {{ p }}
+                </a>
+            {% else %}
+                <span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 dark:text-gray-400 ring-1 ring-inset ring-gray-300 dark:ring-gray-600">...</span>
+            {% endif %}
+        {% endfor %}
+        <a href="{{ url_for('main._get_orders_partial', page=pagination.page + 1, period=request.args.get('period'), startDate=request.args.get('startDate'), endDate=request.args.get('endDate')) if pagination.has_next else '#' }}"
+           class="pagination-link relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 focus:z-20 focus:outline-offset-0 {% if not pagination.has_next %}pointer-events-none opacity-50{% endif %}">
+            <i class="fas fa-chevron-right h-5 w-5"></i>
+        </a>
+    </div>
+</div>
+{% endif %} 

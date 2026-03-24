@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8" x-data="pricingCalculator()">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">Fiyat Hesaplayıcı</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <!-- Girdi Formu -->
+        <div class="lg:col-span-1 bg-white dark:bg-gray-800 shadow-md rounded-lg p-6 space-y-4 sticky top-8">
+            <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-200">Verileri Girin</h2>
+
+            <div>
+                <label for="cost" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Ürün Alış Fiyatı (KDV Hariç)</label>
+                <input type="number" step="0.01" id="cost" x-model.number="inputs.cost" @input.debounce="calculate" 
+                       class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="150.00">
+            </div>
+            <div>
+                <label for="purchaseVatRate" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Ürün Alış KDV Oranı (%)</label>
+                <input type="number" step="1" id="purchaseVatRate" x-model.number="inputs.purchaseVatRate" @input.debounce="calculate" 
+                       class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="10">
+            </div>
+            <div>
+                <label for="shipping" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Kargo Ücreti (KDV Dahil)</label>
+                <input type="number" step="0.01" id="shipping" x-model.number="inputs.shipping" @input.debounce="calculate" 
+                       class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="55.00">
+            </div>
+            <div>
+                <label for="commission" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Komisyon Oranı (%)</label>
+                <input type="number" step="0.1" id="commission" x-model.number="inputs.commissionRate" @input.debounce="calculate" 
+                       class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="20">
+            </div>
+            <div>
+                <label for="vat" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Satış KDV Oranı (%)</label>
+                <input type="number" step="1" id="vat" x-model.number="inputs.vatRate" @input.debounce="calculate" 
+                       class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="10">
+            </div>
+            <div>
+                <label for="profitTarget" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Hedeflenen Net Kâr (TL)</label>
+                <input type="number" step="0.01" id="profitTarget" x-model.number="inputs.profitTarget" @input.debounce="calculate"
+                       class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" placeholder="100.00">
+            </div>
+        </div>
+
+        <!-- Sonuç Alanı -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="text-center bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
+                 <p class="text-base font-medium text-gray-600 dark:text-gray-300">Satılması Gereken Fiyat (KDV Dahil)</p>
+                 <p class="text-4xl font-bold text-blue-600 dark:text-blue-400 mt-1" x-text="formatCurrency(results.sellingPrice)"></p>
+            </div>
+            
+            <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-6">
+                 <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Nasıl Hesapladık?</h2>
+
+                <!-- Net KDV Dökümü -->
+                <div class="bg-cyan-50 dark:bg-cyan-900/30 p-3 rounded-lg flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-sm">
+                    <div class="text-center">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Satıştan Gelen</span>
+                        <p class="font-semibold text-gray-800 dark:text-gray-200" x-text="formatCurrency(results.saleVat)"></p>
+                    </div>
+                    <span class="font-bold text-xl text-gray-400 dark:text-gray-500">-</span>
+                     <div class="text-center">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Alıştan Giden</span>
+                        <p class="font-semibold text-gray-800 dark:text-gray-200" x-text="formatCurrency(results.costVat)"></p>
+                    </div>
+                    <span class="font-bold text-xl text-gray-400 dark:text-gray-500">-</span>
+                     <div class="text-center">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Kargodan Giden</span>
+                        <p class="font-semibold text-gray-800 dark:text-gray-200" x-text="formatCurrency(results.shippingVat)"></p>
+                    </div>
+                    <span class="font-bold text-xl text-gray-400 dark:text-gray-500">-</span>
+                     <div class="text-center">
+                        <span class="text-xs text-gray-600 dark:text-gray-400">Komisyondan Giden</span>
+                        <p class="font-semibold text-gray-800 dark:text-gray-200" x-text="formatCurrency(results.commissionVat)"></p>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-400 dark:text-gray-500 mx-2"></i>
+                    <div class="text-center bg-white dark:bg-gray-700 rounded-md p-2">
+                        <span class="text-xs font-bold text-cyan-700 dark:text-cyan-300">NET KDV</span>
+                        <p class="font-bold text-base text-cyan-800 dark:text-cyan-200" :class="results.netVat < 0 ? 'text-red-500 dark:text-red-400' : 'text-green-600 dark:text-green-400'" x-text="formatCurrency(results.netVat)"></p>
+                    </div>
+                </div>
+
+                <!-- Diğer Kartlar -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+                    <!-- Komisyon Kartı -->
+                    <div class="bg-cyan-50 dark:bg-cyan-900/30 p-4 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-hand-holding-usd fa-2x text-cyan-500 dark:text-cyan-400"></i>
+                        <div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Komisyon</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-gray-100" x-text="formatCurrency(results.commissionAmount)"></p>
+                        </div>
+                    </div>
+                     <!-- Kargo Ücreti Kartı -->
+                    <div class="bg-cyan-50 dark:bg-cyan-900/30 p-4 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-truck fa-2x text-cyan-500 dark:text-cyan-400"></i>
+                        <div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Kargo Ücreti</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-gray-100" x-text="formatCurrency(inputs.shipping)"></p>
+                        </div>
+                    </div>
+                     <!-- Kâr Oranı Kartı -->
+                    <div class="bg-cyan-50 dark:bg-cyan-900/30 p-4 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-chart-line fa-2x text-cyan-500 dark:text-cyan-400"></i>
+                        <div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Kâr Oranı</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-gray-100" x-text="results.profitRate.toFixed(2) + '%'"></p>
+                        </div>
+                    </div>
+                     <!-- Kâr Marjı Kartı -->
+                    <div class="bg-cyan-50 dark:bg-cyan-900/30 p-4 rounded-lg flex items-center gap-3">
+                        <i class="fas fa-chart-pie fa-2x text-cyan-500 dark:text-cyan-400"></i>
+                        <div>
+                            <p class="text-sm text-gray-700 dark:text-gray-300">Kâr Marjı</p>
+                            <p class="text-lg font-bold text-gray-800 dark:text-gray-100" x-text="results.profitMargin.toFixed(2) + '%'"></p>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Net Kâr Kartı -->
+                 <div class="bg-green-100 dark:bg-green-900/50 p-6 rounded-lg flex items-center justify-center gap-4 mt-6">
+                    <i class="fas fa-star fa-3x text-green-500 dark:text-green-400"></i>
+                    <div class="text-center">
+                        <p class="text-lg font-semibold text-green-800 dark:text-green-200">Net Kâr</p>
+                        <p class="text-3xl font-bold text-green-700 dark:text-green-300" x-text="formatCurrency(results.netProfit)"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function pricingCalculator() {
+    return {
+        inputs: {
+            cost: null,
+            purchaseVatRate: null,
+            shipping: null,
+            commissionRate: null,
+            vatRate: null, // Satış KDV
+            profitTarget: null,
+            shippingVatRate: 20, // Sabit varsayıldı
+            serviceVatRate: 20   // Komisyon KDV'si için sabit varsayıldı
+        },
+        results: {
+            sellingPrice: 0,
+            saleVat: 0,
+            costVat: 0,
+            shippingVat: 0,
+            commissionVat: 0,
+            netVat: 0,
+            commissionAmount: 0,
+            netProfit: 0,
+            profitRate: 0,
+            profitMargin: 0,
+        },
+
+        init() {
+            this.calculate();
+        },
+
+        calculate() {
+            // Oranları ondalık formata çevir
+            const cost = this.inputs.cost || 0;
+            const purchaseVatRate = (this.inputs.purchaseVatRate || 0) / 100;
+            const shipping = this.inputs.shipping || 0;
+            const shippingVatRate = (this.inputs.shippingVatRate || 0) / 100;
+            const commissionRate = (this.inputs.commissionRate || 0) / 100;
+            const serviceVatRate = (this.inputs.serviceVatRate || 0) / 100;
+            const vatRate = (this.inputs.vatRate || 0) / 100;
+            const profitTarget = this.inputs.profitTarget || 0;
+
+            // KDV'siz satış fiyatını (P) bulmak için denklemi çöz
+            // P = (Kâr + Maliyet + KargoKDVHaric) / (1 - Komisyon)
+            const shippingWithoutVat = shipping / (1 + shippingVatRate);
+            const totalFixedCosts = profitTarget + cost + shippingWithoutVat;
+            const denominator = 1 - commissionRate;
+            
+            const priceWithoutVat = denominator > 0 ? totalFixedCosts / denominator : 0;
+            
+            // Tüm sonuçları hesapla
+            this.results.sellingPrice = priceWithoutVat * (1 + vatRate);
+            
+            this.results.saleVat = priceWithoutVat * vatRate;
+            this.results.costVat = cost * purchaseVatRate;
+            this.results.shippingVat = shippingWithoutVat * shippingVatRate;
+
+            this.results.commissionAmount = priceWithoutVat * commissionRate;
+            this.results.commissionVat = this.results.commissionAmount * serviceVatRate;
+            
+            this.results.netVat = this.results.saleVat - (this.results.costVat + this.results.shippingVat + this.results.commissionVat);
+            
+            const totalRevenue = priceWithoutVat;
+            const totalExpenses = cost + shippingWithoutVat + this.results.commissionAmount;
+            this.results.netProfit = totalRevenue - totalExpenses;
+
+            this.results.profitRate = cost > 0 ? (this.results.netProfit / cost) * 100 : 0;
+            this.results.profitMargin = priceWithoutVat > 0 ? (this.results.netProfit / priceWithoutVat) * 100 : 0;
+        },
+
+        formatCurrency(value) {
+            if (typeof value !== 'number' || isNaN(value)) value = 0;
+            return new Intl.NumberFormat('tr-TR', {
+                style: 'currency',
+                currency: 'TRY'
+            }).format(value);
+        }
+    }
+}
+</script>
+<style>
+    .form-input {
+        @apply mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm;
+    }
+</style>
+{% endblock %} 

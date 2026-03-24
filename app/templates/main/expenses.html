@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Gider Yönetimi - Finlora{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-6">Gider Yönetimi</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Sol Taraf: Gider Ekleme Formu -->
+        <div class="lg:col-span-1">
+            <div class="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-100">Yeni Gider Ekle</h2>
+                <form id="add-expense-form" action="{{ url_for('main.add_expense') }}" method="post" class="space-y-4">
+                    <div>
+                        <label for="expense_type" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Gider Türü</label>
+                        <input type="text" name="expense_type" id="expense_type" required
+                               class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tutar (TL)</label>
+                        <input type="number" step="0.01" name="amount" id="amount" required
+                               class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Tarih</label>
+                        <input type="date" name="date" id="date" required value="{{ today }}"
+                               class="mt-1 block w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-300">
+                        <i class="fas fa-plus mr-2"></i>Gider Ekle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf: Gider Listesi -->
+        <div class="lg:col-span-2">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden">
+                <div class="p-4 border-b border-gray-200 dark:border-gray-700">
+                    <h2 class="text-xl font-semibold text-gray-800 dark:text-gray-100">Gider Listeniz</h2>
+                </div>
+                
+                {% if expenses %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full text-sm text-left text-gray-700 dark:text-gray-300">
+                        <thead class="bg-gray-50 dark:bg-gray-700 text-xs text-gray-700 dark:text-gray-400 uppercase">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Gider Türü</th>
+                                <th scope="col" class="px-6 py-3">Tutar (TL)</th>
+                                <th scope="col" class="px-6 py-3">Tarih</th>
+                                <th scope="col" class="px-6 py-3 text-right">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses %}
+                            <tr id="expense-row-{{ expense.id }}" class="bg-white dark:bg-gray-800 border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600">
+                                <td class="px-6 py-4 font-medium text-gray-900 dark:text-white">{{ expense.expense_type }}</td>
+                                <td class="px-6 py-4">{{ "%.2f"|format(expense.amount) }}</td>
+                                <td class="px-6 py-4">{{ expense.date.strftime('%d-%m-%Y') if expense.date else 'Tarih Yok' }}</td>
+                                <td class="px-6 py-4 text-right">
+                                    <button onclick="deleteExpense({{ expense.id }})" class="text-red-500 hover:text-red-700 dark:hover:text-red-400">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Toplam Gider Alanı -->
+                <div class="p-4 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex justify-between items-center">
+                        <span class="text-lg font-bold text-gray-800 dark:text-gray-100">TOPLAM GİDER:</span>
+                        <span class="text-xl font-bold text-red-600 dark:text-red-400">{{ "%.2f"|format(total_expenses) }} TL</span>
+                    </div>
+                </div>
+                {% else %}
+                <p class="p-6 text-center text-gray-500 dark:text-gray-400">Henüz hiç gider eklenmemiş.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteExpense(expenseId) {
+    if (confirm('Bu gideri silmek istediğinizden emin misiniz?')) {
+        fetch(`/delete_expense/${expenseId}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Sayfayı yeniden yükleyerek hem listenin hem de toplamın güncellenmesini sağla
+                location.reload();
+            } else {
+                alert('Hata: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Bir hata oluştu. Lütfen konsolu kontrol edin.');
+        });
+    }
+}
+</script>
+{% endblock %} 
